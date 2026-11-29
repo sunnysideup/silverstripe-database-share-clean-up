@@ -35,7 +35,7 @@
     "silverstripe/recipe-core": "^6.0",
     "sunnysideup/flush": "dev-main"
   },
-  "suggest": [],
+  "suggest": {},
   "autoload": {
     "psr-4": {
       "Sunnysideup\\DatabaseShareCleanUp\\": "src/"
