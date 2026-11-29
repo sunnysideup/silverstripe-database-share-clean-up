@@ -158,10 +158,10 @@ class DatabaseActions
 
             $groupCodes = (array) static::config()->get('admin_group_codes');
             if ([] !== $groupCodes) {
-                $ids = array_merge($ids, Member::get()->filter('Groups.Code', $groupCodes)->column('ID'));
+                $ids = array_merge($ids, Member::get()->filter(['Groups.Code' => $groupCodes])->column('ID'));
             }
 
-            $this->adminIds = array_values(array_unique(array_map('intval', $ids)));
+            $this->adminIds = array_values(array_unique(array_map(intval(...), $ids)));
         }
 
         return $this->adminIds;
@@ -178,7 +178,7 @@ class DatabaseActions
                     $fields = $this->getAllFieldsForOneTable($nonVersionedTable);
                     $fields = array_combine($fields, $fields);
                     foreach ($fields as $fieldName) {
-                        if (! ($this->hasField($tableName, $fieldName) && $this->hasField($nonVersionedTable, $fieldName))) {
+                        if (!$this->hasField($tableName, $fieldName) || !$this->hasField($nonVersionedTable, $fieldName)) {
                             unset($fields[$fieldName]);
                         }
                     }
@@ -375,14 +375,14 @@ class DatabaseActions
     protected function anonymiseAddress(string $tableName, string $fieldName): void
     {
         // e.g. 42 Kxq St
-        $expr = 'CONCAT(FLOOR(RAND()*99)+1, \' \', ' . $this->upper() . ', ' . $this->r(2) . ', \' St\')';
+        $expr = "CONCAT(FLOOR(RAND()*99)+1, ' ', " . $this->upper() . ', ' . $this->r(2) . ", ' St')";
         $this->executeSql($this->updateSql($tableName, $fieldName, $expr));
     }
 
     protected function anonymiseStreet(string $tableName, string $fieldName): void
     {
         // e.g. Kxq St
-        $expr = 'CONCAT(' . $this->upper() . ', ' . $this->r(2) . ', \' St\')';
+        $expr = 'CONCAT(' . $this->upper() . ', ' . $this->r(2) . ", ' St')";
         $this->executeSql($this->updateSql($tableName, $fieldName, $expr));
     }
 
@@ -396,7 +396,7 @@ class DatabaseActions
     protected function anonymiseCompany(string $tableName, string $fieldName): void
     {
         // e.g. Kxqa Ltd
-        $expr = 'CONCAT(' . $this->upper() . ', ' . $this->r(3) . ', \' Ltd\')';
+        $expr = 'CONCAT(' . $this->upper() . ', ' . $this->r(3) . ", ' Ltd')";
         $this->executeSql($this->updateSql($tableName, $fieldName, $expr));
     }
 
@@ -436,7 +436,7 @@ class DatabaseActions
 
     protected function anonymiseDateOfBirth(string $tableName, string $fieldName): void
     {
-        $expr = 'DATE_ADD(\'1970-01-01\', INTERVAL FLOOR(RAND()*12783) DAY)';
+        $expr = "DATE_ADD('1970-01-01', INTERVAL FLOOR(RAND()*12783) DAY)";
         $this->executeSql($this->updateSql($tableName, $fieldName, $expr));
     }
 
