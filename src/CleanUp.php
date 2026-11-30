@@ -92,8 +92,6 @@ class CleanUp extends BuildTask
      * Set a custom url segment (to follow dev/tasks/).
      *
      * @config
-     *
-     * @var string
      */
     protected static string $commandName = 'database-share-clean-up';
 
